@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Monthly Budget</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .budget-card { max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .budget-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .progress-container { width: 70%; background: #eee; border-radius: 5px; margin-left: 10px; }
+    .progress-bar { height: 20px; border-radius: 5px; background: green; width: 0%; text-align: center; color: white; line-height: 20px; }
+    .over { background: red !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Expense Tracker</div>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/add_expense">Add Expense</a>
+        </div>
+  </div>
+
+  <div class="budget-card">
+    <h2>Set Monthly Budget</h2>
+    <div id="budgetContainer"></div>
+    <button onclick="saveBudget()" class="btn primary">Save Budget</button>
+  </div>
+
+<script>
+const categories = ["Food","Shopping","Travel","Bills","Health","Entertainment","Education","Other"];
+
+async function loadBudgets() {
+    const resExp = await fetch("/get-expenses");
+    const expenses = await resExp.json();
+
+    const resBud = await fetch("/get-budgets");
+    const budgets = await resBud.json();
+
+    const container = document.getElementById("budgetContainer");
+    container.innerHTML = "";
+
+    categories.forEach(cat => {
+        const spent = expenses.filter(e => e.category === cat).reduce((a,b) => a + b.amount, 0);
+        const budget = budgets.find(b => b.category === cat)?.limit || 0;
+        const percent = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "budget-row";
+        row.innerHTML = `
+            <div>${cat}</div>
+            <input type="number" id="budget_${cat}" value="${budget}" style="width:80px">
+            <div class="progress-container">
+                <div class="progress-bar ${spent > budget ? 'over' : ''}" style="width:${percent}%">${spent} / ${budget}</div>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+async function saveBudget() {
+    const data = {};
+    categories.forEach(cat => {
+        data[cat] = parseFloat(document.getElementById(`budget_${cat}`).value) || 0;
+    });
+
+    const res = await fetch("/save-budget", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    if(res.ok) {
+        alert("Budgets saved!");
+        loadBudgets();
+    } else {
+        alert("Error saving budget");
+    }
+}
+
+loadBudgets();
+</script>
+</body>
+</html>

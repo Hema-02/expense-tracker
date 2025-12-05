@@ -1,0 +1,42 @@
+[
+    {
+        "username": "demo_user",
+        "category": "Food",
+        "limit": 5000
+    },
+    {
+        "username": "demo_user",
+        "category": "Shopping",
+        "limit": 3000
+    },
+    {
+        "username": "demo_user",
+        "category": "Travel",
+        "limit": 2000
+    },
+    {
+        "username": "demo_user",
+        "category": "Bills",
+        "limit": 4000
+    },
+    {
+        "username": "demo_user",
+        "category": "Health",
+        "limit": 2000
+    },
+    {
+        "username": "demo_user",
+        "category": "Entertainment",
+        "limit": 1500
+    },
+    {
+        "username": "demo_user",
+        "category": "Education",
+        "limit": 2500
+    },
+    {
+        "username": "demo_user",
+        "category": "Other",
+        "limit": 1000
+    }
+]

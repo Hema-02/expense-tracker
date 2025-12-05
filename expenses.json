@@ -1,0 +1,74 @@
+[
+    {
+        "username": "demo_user",
+        "title": "Lunch",
+        "amount": 150,
+        "type": "expense",
+        "category": "Food",
+        "date": "2025-11-27"
+    },
+    {
+        "username": "demo_user",
+        "title": "Salary",
+        "amount": 50000,
+        "type": "income",
+        "category": "Salary",
+        "date": "2025-11-01"
+    },
+    {
+        "username": "demo_user",
+        "title": "Movie",
+        "amount": 300,
+        "type": "expense",
+        "category": "Entertainment",
+        "date": "2025-11-25"
+    },
+    {
+        "username": "demo_user",
+        "title": "Groceries",
+        "amount": 1200,
+        "type": "expense",
+        "category": "Shopping",
+        "date": "2025-11-20"
+    },
+    {
+        "username": "demo_user",
+        "title": "Freelance Project",
+        "amount": 8000,
+        "type": "income",
+        "category": "Freelance",
+        "date": "2025-11-15"
+    },
+    {
+        "username": "demo_user",
+        "title": "Gym",
+        "amount": 500,
+        "type": "expense",
+        "category": "Health",
+        "date": "2025-11-18"
+    },
+    {
+        "username": "demo_user",
+        "title": "Electricity Bill",
+        "amount": 2200,
+        "type": "expense",
+        "category": "Bills",
+        "date": "2025-11-10"
+    },
+    {
+        "username": "demo_user",
+        "title": "Gift",
+        "amount": 1000,
+        "type": "income",
+        "category": "Gift",
+        "date": "2025-11-12"
+    },
+    {
+        "title": "Trip",
+        "amount": 1000,
+        "type": "expense",
+        "category": "Entertainment",
+        "date": "2025-11-27",
+        "username": "demo_user"
+    }
+]

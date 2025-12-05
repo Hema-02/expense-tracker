@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Budget alert highlight */
+    .budget-alert { background: #ffcccc; padding: 5px; border-radius: 5px; margin-top: 5px; }
+    .dark-theme { background-color: #1e1e1e; color: #f1f1f1; }
+  </style>
+</head>
+<body id="body">
+
+  <div class="topbar">
+    <div class="brand">Expense Tracker</div>
+    <div class="nav-links">
+      <a href="/add_expense">Add Expense</a>
+      <a href="/budget">Monthly Budget</a>
+      <a href="/profile">Profile</a>
+      <a href="/settings">Settings</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Overview cards -->
+    <div class="overview">
+      <div class="card small">
+        <div class="label">Income</div>
+        <div id="incomeVal" class="value">₹ 0</div>
+      </div>
+      <div class="card small">
+        <div class="label">Expenses</div>
+        <div id="expenseVal" class="value">₹ 0</div>
+      </div>
+      <div class="card small">
+        <div class="label">Balance</div>
+        <div id="balanceVal" class="value">₹ 0</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts">
+      <div class="card chart-card">
+        <h3>Category Breakdown</h3>
+        <canvas id="pieChart" height="220"></canvas>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Monthly Expenses</h3>
+        <canvas id="barChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent transactions -->
+    <div class="card">
+      <h3>Recent Transactions</h3>
+      <div id="recentList" class="recent-list"></div>
+    </div>
+
+    <!-- Budget alerts -->
+    <div class="card">
+      <h3>Budget Alerts</h3>
+      <div id="budgetAlerts"></div>
+    </div>
+  </div>
+
+<script>
+let currency = "₹"; // default
+let theme = "light";
+
+// Load user settings (currency & theme)
+async function loadUserSettings() {
+    const res = await fetch("/get-user-info");
+    const user = await res.json();
+    const theme = user.theme || "light";
+
+    if (theme === "dark") {
+        document.body.classList.add("dark-theme");
+    } else {
+        document.body.classList.remove("dark-theme");
+    }
+}
+
+// Call before loading expenses/charts
+loadUserSettings();
+
+
+
+// Load expenses, update charts, recent list, and budget alerts
+async function loadExpenses(){
+    const resExp = await fetch("/get-expenses");
+    const expenses = await resExp.json();
+
+    const resBud = await fetch("/get-budgets");
+    const budgets = await resBud.json();
+
+    let income = 0, expense = 0;
+    const recentList = document.getElementById("recentList");
+    recentList.innerHTML = "";
+    const budgetAlerts = document.getElementById("budgetAlerts");
+    budgetAlerts.innerHTML = "";
+
+    const categoryTotals = {};
+
+    expenses.forEach(e => {
+        if(e.type === "income") income += e.amount;
+        else expense += e.amount;
+
+        categoryTotals[e.category] = (categoryTotals[e.category] || 0) + e.amount;
+
+        const div = document.createElement("div");
+        div.textContent = `${e.date} - ${e.title} - ${currency}${e.amount} (${e.type}) [${e.category}]`;
+        recentList.appendChild(div);
+    });
+
+    document.getElementById("incomeVal").textContent = `${currency} ${income}`;
+    document.getElementById("expenseVal").textContent = `${currency} ${expense}`;
+    document.getElementById("balanceVal").textContent = `${currency} ${income - expense}`;
+
+    // Pie chart for category breakdown
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    const pieChart = new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(categoryTotals),
+            datasets: [{
+                data: Object.values(categoryTotals),
+                backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF','#FF9F40','#C9CBCF','#FF6666']
+            }]
+        }
+    });
+
+    // Bar chart for monthly expenses
+    const monthlyTotals = {};
+    expenses.forEach(e => {
+        if(e.type === "expense"){
+            const month = e.date.slice(0,7); // YYYY-MM
+            monthlyTotals[month] = (monthlyTotals[month] || 0) + e.amount;
+        }
+    });
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(monthlyTotals),
+            datasets: [{
+                label: 'Expenses',
+                data: Object.values(monthlyTotals),
+                backgroundColor: '#36A2EB'
+            }]
+        }
+    });
+
+    // Budget alerts
+    budgets.forEach(b => {
+        const spent = categoryTotals[b.category] || 0;
+        if(spent > b.limit){
+            const alertDiv = document.createElement("div");
+            alertDiv.className = "budget-alert";
+            alertDiv.textContent = `Budget exceeded for ${b.category}: spent ${currency}${spent} / limit ${currency}${b.limit}`;
+            budgetAlerts.appendChild(alertDiv);
+        }
+    });
+}
+
+// Initialize
+loadUserSettings();
+loadExpenses();
+</script>
+</body>
+</html>

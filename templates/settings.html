@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Settings</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f6fa; }
+    .center-box {
+  max-width: 600px;
+  margin: 100px auto 60px auto; /* top margin increased for navbar */
+  padding: 30px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+    
+    h2 { text-align: center; margin-bottom: 25px; color: #2f3640; }
+    label { display: block; margin: 12px 0 5px; font-weight: 600; color: #2f3640; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
+    input:focus, select:focus { border-color: #36A2EB; outline: none; }
+    .checkbox-group { display: flex; align-items: center; margin-bottom: 15px; }
+    .checkbox-group input { margin-right: 10px; transform: scale(1.2); }
+    .btn { padding: 12px 20px; background: #36A2EB; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; transition: background 0.2s ease; width: 48%; margin-top: 10px; }
+    .btn:hover { background: #2b8ac6; }
+    .btn-secondary { background: #ccc; color: #333; }
+    .btn-secondary:hover { background: #bbb; }
+    .btn-group { display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+    <div class="topbar">
+  <div class="brand">Expense Tracker</div>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/add_expense">Add Expense</a>
+  </div>
+</div>
+
+
+
+<div class="center-box">
+    
+  <h2>App Settings</h2>
+  <form id="settingsForm" onsubmit="return saveSettings(event)">
+    
+    <label>Default Currency</label>
+    <select id="currency">
+      <option value="₹">₹ INR</option>
+      <option value="$">$ USD</option>
+      <option value="€">€ EUR</option>
+    </select>
+
+    <label>Theme</label>
+    <select id="theme">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+
+    <label>Default View Page</label>
+    <select id="default_page">
+      <option value="dashboard">Dashboard</option>
+      <option value="transactions">Transactions</option>
+      <option value="budget">Monthly Budget</option>
+    </select>
+
+    <label>Notifications</label>
+    <div class="checkbox-group">
+      <input type="checkbox" id="budget_alerts">
+      <span>Budget Alerts</span>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" id="email_notifications">
+      <span>Email Notifications</span>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" id="push_notifications">
+      <span>Push Notifications</span>
+    </div>
+
+    <label>Language</label>
+    <select id="language">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="es">Spanish</option>
+    </select>
+
+    <div class="btn-group">
+      <button type="submit" class="btn">Save Settings</button>
+      <button type="button" class="btn btn-secondary" onclick="resetSettings()">Reset</button>
+    </div>
+  </form>
+</div>
+
+<script>
+async function loadSettings(){
+    const res = await fetch("/get-user-info");
+    const user = await res.json();
+    document.getElementById("currency").value = user.currency || "₹";
+    document.getElementById("theme").value = user.theme || "light";
+    document.getElementById("default_page").value = user.default_page || "dashboard";
+    document.getElementById("budget_alerts").checked = user.notifications?.budget_alerts || false;
+    document.getElementById("email_notifications").checked = user.notifications?.email || false;
+    document.getElementById("push_notifications").checked = user.notifications?.push || false;
+    document.getElementById("language").value = user.language || "en";
+}
+
+async function saveSettings(e){
+    e.preventDefault();
+    const data = {
+        currency: document.getElementById("currency").value,
+        theme: document.getElementById("theme").value,
+        default_page: document.getElementById("default_page").value,
+        notifications: {
+            budget_alerts: document.getElementById("budget_alerts").checked,
+            email: document.getElementById("email_notifications").checked,
+            push: document.getElementById("push_notifications").checked
+        },
+        language: document.getElementById("language").value
+    };
+
+    const res = await fetch("/save-profile", {
+        method: "POST",
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    if(res.ok){
+        alert("Settings saved!");
+        // Apply theme immediately
+        const newTheme = document.getElementById("theme").value;
+        if(newTheme === "dark") document.body.classList.add("dark-theme");
+        else document.body.classList.remove("dark-theme");
+    } else {
+        alert("Failed to save settings");
+    }
+}
+
+function resetSettings(){
+    if(confirm("Are you sure you want to reset settings?")){
+        document.getElementById("settingsForm").reset();
+    }
+}
+
+loadSettings();
+</script>
+</body>
+</html>

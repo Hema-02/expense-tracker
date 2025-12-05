@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Expenses</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <h1>All Transactions</h1>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/add-expense">Add Expense</a>
+        <a href="/view-expenses">View All</a>
+    </nav>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Amount</th>
+                <th>Type</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+
+        <tbody id="expenseTable"></tbody>
+    </table>
+
+    <script src="/static/view.js"></script>
+</body>
+</html>

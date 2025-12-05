@@ -1,0 +1,17 @@
+[
+    {
+        "username": "demo_user",
+        "password": "demo123",
+        "full_name": "Demo User",
+        "email": "demo@example.com",
+        "currency": "\u20b9",
+        "theme": "light",
+        "notifications": {
+            "budget_alerts": true
+        },
+        "preferences": {
+            "default_view": "dashboard",
+            "show_charts": true
+        }
+    }
+]
